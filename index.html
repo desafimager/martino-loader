@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Martino builder · loader</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#1f1d1a">
+<style>
+ body{font:16px/1.5 system-ui,sans-serif;margin:0;padding:24px;background:#f3f1ec;color:#1f1d1a;max-width:640px}
+ h1{font:600 22px Georgia,serif;margin:0 0 8px}
+ p{margin:0 0 12px} .muted{color:#6b665d;font-size:14px}
+ label.btn{display:inline-block;background:#1f1d1a;color:#fff;border-radius:8px;padding:10px 16px;cursor:pointer;margin:8px 0 16px}
+ input[type=file]{display:none} #msg{color:#a33}
+</style>
+</head>
+<body>
+<h1>Martino Phrase Builder</h1>
+<p>Pick <b>martino-builder-offline.html</b> from your Downloads once. The builder is kept in this browser and opens here from then on, with or without internet.</p>
+<label class="btn">Choose the builder file<input type="file" id="pick" accept=".html,.htm,text/html"></label>
+<p id="msg"></p>
+<p class="muted">The file stays on this tablet: nothing is uploaded. For a newer version of the builder, open this page with <b>?update</b> at the end of the address and pick the new file.</p>
+<script>
+const KEY = 'loader.martinoBuilder';
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+const show = html => { document.open(); document.write(html); document.close(); };
+const update = /[?&]update\b/.test(location.search);
+let saved = null;
+try { saved = localStorage.getItem(KEY); } catch (e) {}
+if (saved && !update) show(saved);
+else document.getElementById('pick').onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    const html = String(r.result);
+    if (!/Martino Phrase Builder/.test(html)) { document.getElementById('msg').textContent = 'That is not the builder file (martino-builder-offline.html).'; return; }
+    try { localStorage.setItem(KEY, html); } catch (err) { document.getElementById('msg').textContent = 'This browser would not keep the file: ' + err.message; return; }
+    if (update) history.replaceState(null, '', location.pathname);
+    show(html);
+  };
+  r.readAsText(f);
+};
+</script>
+</body>
+</html>
